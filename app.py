@@ -6,8 +6,6 @@ from flask_cors import CORS
 
 # Load environment variables (your API key)
 load_dotenv()
-
-# Initialize Flask app and CORS
 app = Flask(__name__)
 # CORS is crucial to allow your frontend to talk to your backend
 CORS(app) 
@@ -28,7 +26,6 @@ def generate_story():
 
     try:
         # 2. Generate the story text using GPT
-        # This is a key step: We ask the AI to structure the output for us!
         story_prompt = f"""
         Generate a short, three-part story based on this idea: "{story_idea}".
         The genre should be {genre}.
@@ -47,7 +44,7 @@ def generate_story():
         """
 
         response = client.chat.completions.create(
-            model="gpt-3.5-turbo", # Use "gpt-4" for higher quality if you have access
+            model="gpt-3.5-turbo",
             messages=[{"role": "user", "content": story_prompt}],
             temperature=0.7,
         )
@@ -56,16 +53,13 @@ def generate_story():
 
         # 3. Parse the structured text from the AI
         story_parts = []
-        # Split the text by "PART " to separate the sections
         parts = generated_text.strip().split('PART ')[1:] 
 
         for part in parts:
-            # Separate the story text from the image prompt
             text_and_image_prompt = part.split('IMAGE:')
             story_text = text_and_image_prompt[0].strip().split(':', 1)[1].strip()
             image_description = text_and_image_prompt[1].strip()
             
-            # Add an art style to the image prompt for better results
             full_image_prompt = f"{image_description}, digital art style"
 
             # 4. Generate an image for each part using DALL-E
